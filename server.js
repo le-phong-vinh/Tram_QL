@@ -50,10 +50,6 @@ function enqueuePrint(taskFn) {
   });
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function printPdfWithLp(pdfPath) {
   return new Promise((resolve, reject) => {
     execFile('lp', ['-d', PRINTER_NAME, '-o', 'fit-to-page', pdfPath], (err, stdout, stderr) => {
@@ -66,7 +62,8 @@ function printPdfWithLp(pdfPath) {
   });
 }
 
-function buildCupLabelsPdf({ shopName, tableName, items, createdAt, labelWidthMm, labelHeightMm }) {
+// Gộp cả tem từng ly và tem tổng đơn vào CHUNG 1 FILE PDF duy nhất
+function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, labelWidthMm, labelHeightMm }) {
   return new Promise((resolve, reject) => {
     const cups = [];
     for (const item of items) {
@@ -78,7 +75,7 @@ function buildCupLabelsPdf({ shopName, tableName, items, createdAt, labelWidthMm
       if (cups.length >= 50) break;
     }
 
-    const pdfPath = path.join(os.tmpdir(), `labels-${Date.now()}.pdf`);
+    const pdfPath = path.join(os.tmpdir(), `batch-${Date.now()}.pdf`);
     const doc = new PDFDocument({
       size: [mm(labelWidthMm), mm(labelHeightMm)],
       margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) },
@@ -90,7 +87,11 @@ function buildCupLabelsPdf({ shopName, tableName, items, createdAt, labelWidthMm
 
     const usableW = mm(labelWidthMm - 4.4);
     const totalCups = cups.length;
+    const timeStr =
+      createdAt ||
+      new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
+    // 1. Các trang đầu: Tem dán từng ly
     cups.forEach((cup, index) => {
       doc.addPage({
         size: [mm(labelWidthMm), mm(labelHeightMm)],
@@ -133,36 +134,19 @@ function buildCupLabelsPdf({ shopName, tableName, items, createdAt, labelWidthMm
       }
 
       doc.font(FONT_REGULAR).fontSize(6).text(
-        `${createdAt || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} | ${Number(cup.unitPrice || 0).toLocaleString('vi-VN')}đ`,
+        `${timeStr} | ${Number(cup.unitPrice || 0).toLocaleString('vi-VN')}đ`,
         mm(2.2),
         mm(labelHeightMm - 4.5),
         { width: usableW }
       );
     });
 
-    doc.end();
-    stream.on('finish', () => resolve({ pdfPath, totalCups }));
-    stream.on('error', reject);
-  });
-}
-
-function buildSummaryLabelPdf({ shopName, tableName, items, total, createdAt, labelWidthMm }) {
-  return new Promise((resolve, reject) => {
-    const labelHeightMm = clampNumber(Math.max(30, 18 + items.length * 6.5), 25, 250, 30);
-    const pdfPath = path.join(os.tmpdir(), `summary-${Date.now()}.pdf`);
-
-    const doc = new PDFDocument({
-      size: [mm(labelWidthMm), mm(labelHeightMm)],
+    // 2. Trang cuối cùng trong cùng file PDF: Tem tổng đơn
+    const summaryHeightMm = clampNumber(Math.max(30, 18 + items.length * 6.5), 25, 250, 30);
+    doc.addPage({
+      size: [mm(labelWidthMm), mm(summaryHeightMm)],
       margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) }
     });
-
-    const stream = fs.createWriteStream(pdfPath);
-    doc.pipe(stream);
-
-    const usableW = mm(labelWidthMm - 4.4);
-    const timeStr =
-      createdAt ||
-      new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
     doc.font(FONT_BOLD).fontSize(7).text(
       `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`,
@@ -202,12 +186,12 @@ function buildSummaryLabelPdf({ shopName, tableName, items, total, createdAt, la
     );
 
     doc.end();
-    stream.on('finish', () => resolve({ pdfPath }));
+    stream.on('finish', () => resolve({ pdfPath, totalCups }));
     stream.on('error', reject);
   });
 }
 
-// In tem từng ly trước, sau đó in 1 tem tổng đơn cuối cùng
+// In tem từng ly và tem tổng đơn trong 1 lệnh in duy nhất
 app.post('/print-batch', async (req, res) => {
   try {
     const result = await enqueuePrint(async () => {
@@ -219,31 +203,19 @@ app.post('/print-batch', async (req, res) => {
       const labelWidthMm = clampNumber(req.body.labelWidthMm, 25, 110, 50);
       const labelHeightMm = clampNumber(req.body.labelHeightMm, 15, 200, 30);
 
-      // 1. In tem dán từng ly trước
-      const { pdfPath: labelsPdf, totalCups } = await buildCupLabelsPdf({
-        shopName,
-        tableName,
-        items,
-        createdAt,
-        labelWidthMm,
-        labelHeightMm
-      });
-      await printPdfWithLp(labelsPdf);
-
-      await sleep(300);
-
-      // 2. In 1 tem tổng đơn cuối cùng
-      const { pdfPath: summaryPdf } = await buildSummaryLabelPdf({
+      const { pdfPath, totalCups } = await buildCombinedBatchPdf({
         shopName,
         tableName,
         items,
         total,
         createdAt,
-        labelWidthMm
+        labelWidthMm,
+        labelHeightMm
       });
-      await printPdfWithLp(summaryPdf);
 
-      return `Đã in ${totalCups} tem ly và 1 tem tổng đơn cuối cùng.`;
+      await printPdfWithLp(pdfPath);
+
+      return `Đã in liền mạch ${totalCups} tem ly và 1 tem tổng đơn.`;
     });
 
     res.json({ ok: true, message: result });
