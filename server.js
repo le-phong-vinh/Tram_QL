@@ -19,10 +19,11 @@ const FONT_BOLD = fs.existsSync('/System/Library/Fonts/Supplemental/Arial Bold.t
 
 app.use(cors());
 app.use(express.json({ limit: '500kb' }));
+app.use(express.static(__dirname));
 
 let isPrinting = false;
 let lastPrintAt = 0;
-const COOLDOWN_MS = 1200;
+const COOLDOWN_MS = 250;
 
 const mm = (val) => Number(val) * 2.83465;
 
@@ -38,12 +39,10 @@ function enqueuePrint(taskFn) {
     return Promise.reject(new Error('Máy in đang xử lý lệnh trước, vui lòng đợi xong.'));
   }
   if (now - lastPrintAt < COOLDOWN_MS) {
-    return Promise.reject(new Error('Thao tác quá nhanh, vui lòng đợi 1 giây rồi thử lại.'));
+    return Promise.reject(new Error('Thao tác quá nhanh, vui lòng thử lại.'));
   }
 
   isPrinting = true;
-  lastPrintAt = now;
-
   return taskFn().finally(() => {
     lastPrintAt = Date.now();
     isPrinting = false;
@@ -62,8 +61,16 @@ function printPdfWithLp(pdfPath) {
   });
 }
 
-// Gộp tem từng ly + tem tổng đơn (tự động ngắt trang 50x30mm khi nhiều món để không tràn bill)
-function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, labelWidthMm, labelHeightMm }) {
+function buildPdfByMode({
+  mode = 'both', // 'labels' | 'bill' | 'both'
+  shopName,
+  tableName,
+  items,
+  total,
+  createdAt,
+  labelWidthMm,
+  labelHeightMm
+}) {
   return new Promise((resolve, reject) => {
     const cups = [];
     for (const item of items) {
@@ -75,182 +82,151 @@ function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, l
       if (cups.length >= 50) break;
     }
 
-    const pdfPath = path.join(os.tmpdir(), `batch-${Date.now()}.pdf`);
-    const pageW = mm(labelWidthMm);
-    const pageH = mm(labelHeightMm);
-    const marginX = mm(2.2);
-    const marginTop = mm(1.8);
-    const usableW = pageW - marginX * 2;
-
+    const pdfPath = path.join(os.tmpdir(), `print-${mode}-${Date.now()}.pdf`);
     const doc = new PDFDocument({
-      size: [pageW, pageH],
-      margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX },
+      size: [mm(labelWidthMm), mm(labelHeightMm)],
+      margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) },
       autoFirstPage: false
     });
 
     const stream = fs.createWriteStream(pdfPath);
     doc.pipe(stream);
 
+    const usableW = mm(labelWidthMm - 4.4);
     const totalCups = cups.length;
     const timeStr =
       createdAt ||
       new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    const headerLeft = `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`;
 
-    // 1. Các trang đầu: Tem dán từng ly
-    cups.forEach((cup, index) => {
-      doc.addPage({
-        size: [pageW, pageH],
-        margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX }
-      });
+    // PHẦN 1: TEM DÁN TỪNG LY (nếu mode là 'labels' hoặc 'both')
+    if (mode === 'labels' || mode === 'both') {
+      cups.forEach((cup, index) => {
+        doc.addPage({
+          size: [mm(labelWidthMm), mm(labelHeightMm)],
+          margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) }
+        });
 
-      doc.font(FONT_BOLD).fontSize(6.5).text(headerLeft, marginX, marginTop, { width: usableW });
-      doc.font(FONT_REGULAR).fontSize(6.5).text(`${index + 1}/${totalCups}`, marginX, marginTop, {
-        width: usableW,
-        align: 'right'
-      });
-
-      const titleWithSize = cup.size ? `${cup.name} (${cup.size})` : String(cup.name || '');
-      doc.font(FONT_BOLD).fontSize(9).text(titleWithSize, marginX, mm(5.8), {
-        width: usableW
-      });
-
-      const detailLines = [];
-      if (Array.isArray(cup.toppings) && cup.toppings.length > 0) {
-        detailLines.push(
-          `Topping: ${cup.toppings.map((t) => `${t.name}${t.qty > 1 ? ` x${t.qty}` : ''}`).join(', ')}`
+        doc.font(FONT_BOLD).fontSize(6.5).text(
+          `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`,
+          mm(2.2),
+          mm(1.8),
+          { width: usableW }
         );
-      }
-      if (cup.note) {
-        detailLines.push(`Ghi chú: ${String(cup.note)}`);
-      }
 
-      if (detailLines.length > 0) {
-        doc.font(FONT_REGULAR).fontSize(6.8).text(detailLines.join(' | '), marginX, mm(12.2), {
+        doc.font(FONT_REGULAR).fontSize(6.5).text(
+          `${index + 1}/${totalCups}`,
+          mm(2.2),
+          mm(1.8),
+          { width: usableW, align: 'right' }
+        );
+
+        const titleWithSize = cup.size ? `${cup.name} (${cup.size})` : String(cup.name || '');
+        doc.font(FONT_BOLD).fontSize(9).text(titleWithSize, mm(2.2), mm(5.8), {
           width: usableW
         });
-      }
 
-      doc.font(FONT_REGULAR).fontSize(6).text(
-        `${timeStr} | ${Number(cup.unitPrice || 0).toLocaleString('vi-VN')}đ`,
-        marginX,
-        mm(labelHeightMm - 4.5),
-        { width: usableW }
-      );
-    });
+        const detailLines = [];
+        if (Array.isArray(cup.toppings) && cup.toppings.length > 0) {
+          detailLines.push(
+            `Topping: ${cup.toppings.map((t) => `${t.name}${t.qty > 1 ? ` x${t.qty}` : ''}`).join(', ')}`
+          );
+        }
+        if (cup.note) {
+          detailLines.push(`Ghi chú: ${String(cup.note)}`);
+        }
 
-    // 2. Các trang cuối: Tem tổng đơn tự động chia trang 50x30mm dựa trên chiều cao chữ thực tế
-    const contentStartY = mm(5.2);
-    const maxBodyY = pageH - mm(5.5); // Chừa chỗ cố định dưới đáy cho dòng TỔNG CỘNG
-    const summaryPages = [];
-    let currentPageBlocks = [];
-    let currentY = contentStartY;
+        if (detailLines.length > 0) {
+          doc.font(FONT_REGULAR).fontSize(6.8).text(detailLines.join(' | '), mm(2.2), mm(12.2), {
+            width: usableW
+          });
+        }
 
-    items.forEach((item) => {
-      const qty = Number(item.qty) || 1;
-      const unitPrice = Number(item.unitPrice) || 0;
-      const lineTotal = (unitPrice * qty).toLocaleString('vi-VN');
-      const szText = item.size ? ` (${item.size})` : '';
-      const topText =
-        Array.isArray(item.toppings) && item.toppings.length > 0
-          ? ` +${item.toppings.map((t) => t.name).join(',')}`
-          : '';
-
-      const mainLine = `${qty}x ${item.name}${szText}${topText} - ${lineTotal}đ`;
-      const noteLine = item.note ? `  * ${item.note}` : '';
-
-      doc.font(FONT_BOLD).fontSize(6.6);
-      const mainH = doc.heightOfString(mainLine, { width: usableW });
-
-      let noteH = 0;
-      if (noteLine) {
-        doc.font(FONT_REGULAR).fontSize(5.8);
-        noteH = doc.heightOfString(noteLine, { width: usableW });
-      }
-
-      const blockH = mainH + noteH + mm(0.8);
-
-      // Nếu thêm món này vượt quá chiều cao tem 30mm -> đẩy sang tem tổng đơn kế tiếp
-      if (currentPageBlocks.length > 0 && currentY + blockH > maxBodyY) {
-        summaryPages.push(currentPageBlocks);
-        currentPageBlocks = [];
-        currentY = contentStartY;
-      }
-
-      currentPageBlocks.push({ mainLine, noteLine, mainH, noteH });
-      currentY += blockH;
-    });
-
-    if (currentPageBlocks.length > 0) {
-      summaryPages.push(currentPageBlocks);
+        doc.font(FONT_REGULAR).fontSize(6).text(
+          `${timeStr} | ${Number(cup.unitPrice || 0).toLocaleString('vi-VN')}đ`,
+          mm(2.2),
+          mm(labelHeightMm - 4.5),
+          { width: usableW }
+        );
+      });
     }
 
-    const totalSummaryPages = summaryPages.length;
+    // PHẦN 2: BILL / TEM TỔNG ĐƠN (nếu mode là 'bill' hoặc 'both')
+    if (mode === 'bill' || mode === 'both') {
+      const summaryHeightMm = clampNumber(
+        Math.max(labelHeightMm, 18 + items.length * 6.5),
+        25,
+        250,
+        labelHeightMm
+      );
 
-    summaryPages.forEach((blocks, pIdx) => {
       doc.addPage({
-        size: [pageW, pageH],
-        margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX }
+        size: [mm(labelWidthMm), mm(summaryHeightMm)],
+        margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) }
       });
 
-      // Header tem tổng đơn
-      doc.font(FONT_BOLD).fontSize(6.5).text(headerLeft, marginX, marginTop, { width: usableW });
-      const pageTag = totalSummaryPages > 1 ? `ĐƠN ${pIdx + 1}/${totalSummaryPages}` : `TEM ĐƠN`;
-      doc.font(FONT_REGULAR).fontSize(6).text(`${pageTag} (${timeStr})`, marginX, marginTop, {
+      doc.font(FONT_BOLD).fontSize(7).text(
+        `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`,
+        mm(2.2),
+        mm(1.8),
+        { width: usableW }
+      );
+      doc.font(FONT_REGULAR).fontSize(6).text(`TEM ĐƠN (${timeStr})`, {
         width: usableW,
         align: 'right'
       });
+      doc.moveDown(0.2);
 
-      // Danh sách món trong trang
-      let drawY = contentStartY;
-      blocks.forEach((b) => {
-        doc.font(FONT_BOLD).fontSize(6.6).text(b.mainLine, marginX, drawY, { width: usableW });
-        drawY += b.mainH;
+      items.forEach((item) => {
+        const qty = Number(item.qty) || 1;
+        const unitPrice = Number(item.unitPrice) || 0;
+        const lineTotal = (unitPrice * qty).toLocaleString('vi-VN');
+        const szText = item.size ? ` (${item.size})` : '';
+        const topText =
+          Array.isArray(item.toppings) && item.toppings.length > 0
+            ? ` +${item.toppings.map((t) => t.name).join(',')}`
+            : '';
 
-        if (b.noteLine) {
-          doc.font(FONT_REGULAR).fontSize(5.8).text(b.noteLine, marginX, drawY, { width: usableW });
-          drawY += b.noteH;
+        doc.font(FONT_BOLD).fontSize(6.8).text(
+          `${qty}x ${item.name}${szText}${topText} - ${lineTotal}đ`,
+          { width: usableW }
+        );
+        if (item.note) {
+          doc.font(FONT_REGULAR).fontSize(6).text(`  * ${item.note}`, {
+            width: usableW
+          });
         }
-        drawY += mm(0.8);
       });
 
-      // Footer đáy tem: Trang cuối hiện TỔNG CỘNG, trang trước hiện "(Xem tiếp...)"
-      if (pIdx === totalSummaryPages - 1) {
-        doc.font(FONT_BOLD).fontSize(7.8).text(
-          `TỔNG (${totalCups} ly): ${Number(total || 0).toLocaleString('vi-VN')}đ`,
-          marginX,
-          pageH - mm(4.8),
-          { width: usableW, align: 'right' }
-        );
-      } else {
-        doc.font(FONT_REGULAR).fontSize(6).text(
-          `(Xem tiếp trang ${pIdx + 2}/${totalSummaryPages}...)`,
-          marginX,
-          pageH - mm(4.5),
-          { width: usableW, align: 'right' }
-        );
-      }
-    });
+      doc.moveDown(0.25);
+      doc.font(FONT_BOLD).fontSize(8).text(
+        `TỔNG: ${Number(total || 0).toLocaleString('vi-VN')}đ`,
+        { width: usableW, align: 'right' }
+      );
+    }
 
     doc.end();
-    stream.on('finish', () => resolve({ pdfPath, totalCups, totalSummaryPages }));
+    stream.on('finish', () => resolve({ pdfPath, totalCups }));
     stream.on('error', reject);
   });
 }
 
-// In tem từng ly và tem tổng đơn trong 1 lệnh in duy nhất
-app.post('/print-batch', async (req, res) => {
+app.post('/print', async (req, res) => {
   try {
     const result = await enqueuePrint(async () => {
-      const { shopName, tableName, items, total, createdAt } = req.body || {};
+      const { mode = 'both', shopName, tableName, items, total, createdAt } = req.body || {};
       if (!Array.isArray(items) || items.length === 0) {
         throw new Error('Chưa có món để in.');
+      }
+
+      if (!['labels', 'bill', 'both'].includes(mode)) {
+        throw new Error('Chế độ in không hợp lệ.');
       }
 
       const labelWidthMm = clampNumber(req.body.labelWidthMm, 25, 110, 50);
       const labelHeightMm = clampNumber(req.body.labelHeightMm, 15, 200, 30);
 
-      const { pdfPath, totalCups, totalSummaryPages } = await buildCombinedBatchPdf({
+      const { pdfPath, totalCups } = await buildPdfByMode({
+        mode,
         shopName,
         tableName,
         items,
@@ -262,7 +238,9 @@ app.post('/print-batch', async (req, res) => {
 
       await printPdfWithLp(pdfPath);
 
-      return `Đã in liền mạch ${totalCups} tem ly và ${totalSummaryPages} tem tổng đơn.`;
+      if (mode === 'labels') return `Đã in ${totalCups} tem dán ly.`;
+      if (mode === 'bill') return 'Đã in 1 bill (tem tổng đơn).';
+      return `Đã in ${totalCups} tem ly + 1 bill cuối cùng.`;
     });
 
     res.json({ ok: true, message: result });
