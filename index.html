@@ -22,27 +22,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
       background: var(--tram-cream);
       color: var(--text-main);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 999px;
+      -webkit-text-size-adjust: 100%;
     }
 
     .container {
@@ -55,13 +42,11 @@
       align-items: start;
     }
 
-    /* Header Menu TRẠM */
     h2 {
       margin: 0 0 12px 0;
       font-size: 20px;
       font-weight: 800;
       color: var(--tram-green);
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -70,60 +55,47 @@
       content: "TRẠM";
       background: var(--tram-green);
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       padding: 4px 8px;
       border-radius: 7px;
-      letter-spacing: 0.06em;
     }
 
-    /* Thanh Tab danh mục */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 16px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       padding: 8px;
       border-radius: 14px;
       border: 1px solid rgba(22, 107, 67, 0.12);
-      backdrop-filter: blur(8px);
     }
 
     .tab-btn {
-      padding: 9px 14px;
-      border: 1px solid transparent;
+      padding: 10px 14px;
+      border: 1px solid #E5E7EB;
       background: #fff;
       color: #374151;
       border-radius: 10px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
+      font-weight: 700;
+      font-size: 13.5px;
       white-space: nowrap;
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    .tab-btn:hover {
-      background: var(--tram-green-light);
-      color: var(--tram-green);
     }
 
     .tab-btn.active {
       background: var(--tram-green);
       color: #fff;
       border-color: var(--tram-green);
-      box-shadow: 0 4px 10px rgba(22, 107, 67, 0.25);
     }
 
-    /* Tiêu đề từng nhóm món */
     .cat-title {
       margin: 18px 0 10px;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--tram-green-dark);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -132,10 +104,9 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: rgba(22, 107, 67, 0.18);
+      background: rgba(22, 107, 67, 0.2);
     }
 
-    /* Lưới thẻ món */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
@@ -144,56 +115,44 @@
 
     .card {
       background: var(--card-bg);
-      padding: 12px;
+      padding: 13px;
       border-radius: 14px;
-      border: 1px solid rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.06);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-
-    .card:hover {
-      border-color: rgba(22, 107, 67, 0.35);
     }
 
     .card-name {
       font-weight: 700;
-      font-size: 14.5px;
+      font-size: 15px;
       color: #1F2937;
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
     .size-row {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .size-btn {
       flex: 1;
-      min-width: 72px;
-      padding: 9px 6px;
-      border-radius: 9px;
+      min-width: 76px;
+      padding: 10px 8px;
+      border-radius: 10px;
       border: 1.5px solid var(--tram-green);
       background: var(--tram-green-light);
       color: var(--tram-green);
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 13.5px;
       cursor: pointer;
-      transition: all 0.12s ease;
       text-align: center;
     }
 
-    .size-btn:hover {
-      background: var(--tram-green);
-      color: #fff;
-    }
-
-    .size-btn:active {
-      transform: scale(0.95);
+    .size-btn:active, .size-btn:hover {
       background: var(--tram-green);
       color: #fff;
     }
@@ -203,7 +162,7 @@
       background: var(--card-bg);
       padding: 18px;
       border-radius: 18px;
-      border: 1px solid rgba(22, 107, 67, 0.14);
+      border: 1px solid rgba(22, 107, 67, 0.15);
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
@@ -213,30 +172,34 @@
       top: 20px;
     }
 
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
     .panel h3 {
-      margin: 0 0 12px 0;
-      font-size: 17px;
+      margin: 0;
+      font-size: 18px;
       font-weight: 800;
       color: var(--tram-green-dark);
     }
 
+    .close-panel-btn {
+      display: none;
+    }
+
     select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 10px;
       border: 1.5px solid #D1D5DB;
       background-color: #F9FAFB;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: #111827;
       margin-bottom: 12px;
-      cursor: pointer;
-    }
-
-    select:focus {
-      outline: none;
-      border-color: var(--tram-green);
-      background-color: #fff;
     }
 
     .cart-list {
@@ -244,14 +207,14 @@
       overflow-y: auto;
       padding-right: 4px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 14.5px;
     }
 
     .item {
       background: #FAF9F6;
       border: 1px solid #E5E7EB;
       border-radius: 12px;
-      padding: 11px;
+      padding: 12px;
       margin-bottom: 10px;
       color: var(--text-main);
     }
@@ -264,37 +227,37 @@
     }
 
     .item-top strong {
-      font-size: 14.5px;
+      font-size: 15px;
       color: #111827;
     }
 
     .qty-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       background: #fff;
-      padding: 3px;
-      border-radius: 9px;
-      border: 1px solid #E5E7EB;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
     }
 
     .qty-box span {
-      min-width: 20px;
+      min-width: 22px;
       text-align: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .qty-box button {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border: none;
       background: #F3F4F6;
       color: #111827;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -303,24 +266,22 @@
     .qty-box button:active {
       background: var(--tram-green);
       color: #fff;
-      transform: scale(0.92);
     }
 
-    /* Chip Topping */
     .toppings-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
+      gap: 7px;
+      margin-top: 10px;
     }
 
     .top-chip {
-      font-size: 12px;
-      padding: 6px 10px;
+      font-size: 12.5px;
+      padding: 7px 11px;
       border-radius: 999px;
       border: 1px solid #D1D5DB;
       background: #fff;
-      color: #4B5563;
+      color: #374151;
       cursor: pointer;
       user-select: none;
     }
@@ -334,21 +295,15 @@
 
     .note-input {
       width: 100%;
-      margin-top: 9px;
-      padding: 8px 10px;
-      font-size: 13px;
+      margin-top: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
       border: 1px solid #D1D5DB;
-      border-radius: 8px;
+      border-radius: 9px;
       background: #fff;
       color: #111827;
     }
 
-    .note-input:focus {
-      outline: none;
-      border-color: var(--tram-green);
-    }
-
-    /* Khung tổng tiền */
     .total-box {
       display: flex;
       justify-content: space-between;
@@ -361,7 +316,7 @@
     }
 
     .total-label {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       color: #14532D;
     }
@@ -382,17 +337,11 @@
       font-size: 16px;
       cursor: pointer;
       margin-top: 8px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
     }
 
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      transform: none;
     }
 
     .btn-print-all {
@@ -405,36 +354,39 @@
       background: #F3F4F6;
       color: #4B5563;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 14.5px;
       padding: 12px;
     }
 
     #status {
       margin-top: 10px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       min-height: 20px;
       text-align: center;
     }
 
-    /* Thanh nổi thao tác nhanh chỉ hiện trên điện thoại */
-    .mobile-bar {
+    .mobile-bar, .overlay-bg {
       display: none;
     }
 
-    /* ================= TỐI ƯU RIÊNG CHO ĐIỆN THOẠI ================= */
+    /* ================= GIAO DIỆN ĐIỆN THOẠI CHUẨN APP ================= */
     @media (max-width: 900px) {
       body {
-        padding-bottom: 84px; /* Chừa khoảng trống cho thanh nổi dưới đáy */
+        padding-bottom: 88px;
       }
 
       .container {
-        grid-template-columns: 1fr;
+        display: block;
         padding: 12px;
-        gap: 16px;
       }
 
-      /* Ghim thanh danh mục vuốt ngang 1 hàng trên đỉnh */
+      h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      /* Thanh danh mục vuốt ngang 1 hàng, chữ to rõ */
       .tabs {
         flex-wrap: nowrap;
         overflow-x: auto;
@@ -448,7 +400,7 @@
         border-radius: 0;
         border-left: none;
         border-right: none;
-        background: rgba(244, 242, 237, 0.96);
+        background: rgba(244, 242, 237, 0.97);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       }
       .tabs::-webkit-scrollbar {
@@ -456,51 +408,87 @@
       }
 
       .tab-btn {
-        padding: 9px 13px;
-        font-size: 13px;
+        padding: 10px 14px;
+        font-size: 14px;
         flex-shrink: 0;
       }
 
       /* Lưới 2 cột vừa khít màn hình điện thoại */
       .menu-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+        gap: 10px;
       }
 
       .card {
-        padding: 11px;
-        border-radius: 12px;
-        gap: 8px;
+        padding: 12px;
+        gap: 10px;
       }
 
       .card-name {
-        font-size: 13.5px;
+        font-size: 15px;
       }
 
       .size-row {
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
       }
 
       .size-btn {
         width: 100%;
-        padding: 9px 8px;
-        font-size: 12.5px;
+        padding: 11px 8px;
+        font-size: 14px;
       }
 
+      /* Lớp nền mờ khi mở giỏ hàng */
+      .overlay-bg.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 60;
+      }
+
+      /* Biến cột Đơn Hiện Tại thành ngăn kéo trượt từ dưới lên (Bottom Sheet) */
       .panel {
-        position: static;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 70;
         min-height: auto;
-        padding: 16px;
-        border-radius: 16px;
+        max-height: 88vh;
+        border-radius: 22px 22px 0 0;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .panel.open {
+        transform: translateY(0);
+      }
+
+      .close-panel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid #D1D5DB;
+        background: #F3F4F6;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #374151;
+        cursor: pointer;
       }
 
       .cart-list {
-        max-height: none; /* Hiển thị toàn bộ món trong đơn để dễ kiểm tra */
-        overflow-y: visible;
+        max-height: 44vh;
+        overflow-y: auto;
       }
 
-      /* Thanh nổi dưới đáy màn hình điện thoại */
+      /* Thanh chốt đơn nổi cố định dưới đáy */
       .mobile-bar {
         display: flex;
         align-items: center;
@@ -513,8 +501,8 @@
         z-index: 50;
         background: #ffffff;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-        border-top: 1px solid rgba(22, 107, 67, 0.18);
-        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+        border-top: 1.5px solid rgba(22, 107, 67, 0.2);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.09);
       }
 
       .mobile-bar-info {
@@ -524,13 +512,13 @@
       }
 
       .mobile-bar-qty {
-        font-size: 11.5px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--text-muted);
       }
 
       .mobile-bar-total {
-        font-size: 19px;
+        font-size: 21px;
         font-weight: 900;
         color: var(--tram-green);
         line-height: 1.15;
@@ -542,24 +530,24 @@
       }
 
       .mb-btn-view {
-        padding: 11px 13px;
-        border-radius: 10px;
+        padding: 12px 14px;
+        border-radius: 11px;
         border: 1.5px solid var(--tram-green);
         background: var(--tram-green-light);
         color: var(--tram-green);
         font-weight: 800;
-        font-size: 13px;
+        font-size: 14px;
         cursor: pointer;
       }
 
       .mb-btn-print {
-        padding: 11px 16px;
-        border-radius: 10px;
+        padding: 12px 18px;
+        border-radius: 11px;
         border: none;
         background: var(--tram-green);
         color: #fff;
         font-weight: 800;
-        font-size: 13.5px;
+        font-size: 14.5px;
         cursor: pointer;
         box-shadow: 0 3px 10px rgba(22, 107, 67, 0.28);
       }
@@ -567,6 +555,8 @@
   </style>
 </head>
 <body>
+  <div class="overlay-bg" id="overlayBg" onclick="toggleOrderDrawer(false)"></div>
+
   <div class="container">
     <div>
       <h2>Menu TRẠM</h2>
@@ -576,7 +566,10 @@
 
     <div class="panel" id="orderPanel">
       <div>
-        <h3>Đơn Hiện Tại</h3>
+        <div class="panel-header">
+          <h3>Đơn Hiện Tại</h3>
+          <button class="close-panel-btn" onclick="toggleOrderDrawer(false)">✕ Đóng</button>
+        </div>
         <select id="tableName">
           <option value="Mang về">Mang về</option>
           <option value="Bàn 01">Bàn 01</option>
@@ -601,12 +594,12 @@
 
   <!-- Thanh thao tác nhanh dưới đáy dành riêng cho điện thoại -->
   <div class="mobile-bar">
-    <div class="mobile-bar-info" onclick="scrollToOrder()">
+    <div class="mobile-bar-info" onclick="toggleOrderDrawer(true)">
       <span class="mobile-bar-qty" id="mobileQty">0 ly đang chọn</span>
       <span class="mobile-bar-total" id="mobileTotal">0đ</span>
     </div>
     <div class="mobile-bar-actions">
-      <button class="mb-btn-view" onclick="scrollToOrder()">Xem đơn</button>
+      <button class="mb-btn-view" onclick="toggleOrderDrawer(true)">Xem đơn</button>
       <button class="mb-btn-print" onclick="printBatch()">In Ngay</button>
     </div>
   </div>
@@ -704,8 +697,16 @@
     let cart = [];
     let isSubmitting = false;
 
-    function scrollToOrder() {
-      document.getElementById('orderPanel').scrollIntoView({ behavior: 'smooth' });
+    function toggleOrderDrawer(open) {
+      const panel = document.getElementById('orderPanel');
+      const bg = document.getElementById('overlayBg');
+      if (open) {
+        panel.classList.add('open');
+        bg.classList.add('open');
+      } else {
+        panel.classList.remove('open');
+        bg.classList.remove('open');
+      }
     }
 
     function renderTabs() {
@@ -865,7 +866,7 @@
       if (!cart.length) {
         statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Chưa chọn món nào.';
-        scrollToOrder();
+        toggleOrderDrawer(true);
         return;
       }
 
@@ -874,6 +875,7 @@
       if (mbBtn) mbBtn.disabled = true;
       statusEl.style.color = '#2563eb';
       statusEl.textContent = 'Đang in tem từng ly và tem tổng đơn...';
+      toggleOrderDrawer(true);
 
       const payloadItems = cart.map((item) => ({
         name: item.name,
@@ -903,15 +905,14 @@
           statusEl.textContent = data.message;
           cart = [];
           renderCart();
+          setTimeout(() => toggleOrderDrawer(false), 1200);
         } else {
           statusEl.style.color = '#dc2626';
           statusEl.textContent = data.message || 'In thất bại, giữ nguyên đơn để thử lại.';
-          scrollToOrder();
         }
       } catch (e) {
         statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Không kết nối được server (chạy node server.js trên MacBook).';
-        scrollToOrder();
       } finally {
         isSubmitting = false;
         btn.disabled = false;
