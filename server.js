@@ -62,7 +62,7 @@ function printPdfWithLp(pdfPath) {
   });
 }
 
-// Gộp cả tem từng ly và tem tổng đơn vào CHUNG 1 FILE PDF duy nhất
+// Gộp tem từng ly + tem tổng đơn (tự động ngắt trang 50x30mm khi nhiều món để không tràn bill)
 function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, labelWidthMm, labelHeightMm }) {
   return new Promise((resolve, reject) => {
     const cups = [];
@@ -76,44 +76,42 @@ function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, l
     }
 
     const pdfPath = path.join(os.tmpdir(), `batch-${Date.now()}.pdf`);
+    const pageW = mm(labelWidthMm);
+    const pageH = mm(labelHeightMm);
+    const marginX = mm(2.2);
+    const marginTop = mm(1.8);
+    const usableW = pageW - marginX * 2;
+
     const doc = new PDFDocument({
-      size: [mm(labelWidthMm), mm(labelHeightMm)],
-      margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) },
+      size: [pageW, pageH],
+      margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX },
       autoFirstPage: false
     });
 
     const stream = fs.createWriteStream(pdfPath);
     doc.pipe(stream);
 
-    const usableW = mm(labelWidthMm - 4.4);
     const totalCups = cups.length;
     const timeStr =
       createdAt ||
       new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const headerLeft = `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`;
 
     // 1. Các trang đầu: Tem dán từng ly
     cups.forEach((cup, index) => {
       doc.addPage({
-        size: [mm(labelWidthMm), mm(labelHeightMm)],
-        margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) }
+        size: [pageW, pageH],
+        margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX }
       });
 
-      doc.font(FONT_BOLD).fontSize(6.5).text(
-        `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`,
-        mm(2.2),
-        mm(1.8),
-        { width: usableW }
-      );
-
-      doc.font(FONT_REGULAR).fontSize(6.5).text(
-        `${index + 1}/${totalCups}`,
-        mm(2.2),
-        mm(1.8),
-        { width: usableW, align: 'right' }
-      );
+      doc.font(FONT_BOLD).fontSize(6.5).text(headerLeft, marginX, marginTop, { width: usableW });
+      doc.font(FONT_REGULAR).fontSize(6.5).text(`${index + 1}/${totalCups}`, marginX, marginTop, {
+        width: usableW,
+        align: 'right'
+      });
 
       const titleWithSize = cup.size ? `${cup.name} (${cup.size})` : String(cup.name || '');
-      doc.font(FONT_BOLD).fontSize(9).text(titleWithSize, mm(2.2), mm(5.8), {
+      doc.font(FONT_BOLD).fontSize(9).text(titleWithSize, marginX, mm(5.8), {
         width: usableW
       });
 
@@ -128,35 +126,25 @@ function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, l
       }
 
       if (detailLines.length > 0) {
-        doc.font(FONT_REGULAR).fontSize(6.8).text(detailLines.join(' | '), mm(2.2), mm(12.2), {
+        doc.font(FONT_REGULAR).fontSize(6.8).text(detailLines.join(' | '), marginX, mm(12.2), {
           width: usableW
         });
       }
 
       doc.font(FONT_REGULAR).fontSize(6).text(
         `${timeStr} | ${Number(cup.unitPrice || 0).toLocaleString('vi-VN')}đ`,
-        mm(2.2),
+        marginX,
         mm(labelHeightMm - 4.5),
         { width: usableW }
       );
     });
 
-    // 2. Trang cuối cùng trong cùng file PDF: Tem tổng đơn
-    const summaryHeightMm = clampNumber(Math.max(30, 18 + items.length * 6.5), 25, 250, 30);
-    doc.addPage({
-      size: [mm(labelWidthMm), mm(summaryHeightMm)],
-      margins: { top: mm(1.8), bottom: mm(1.8), left: mm(2.2), right: mm(2.2) }
-    });
-
-    doc.font(FONT_BOLD).fontSize(7).text(
-      `${shopName || 'TRẠM'} • ${tableName || 'Mang về'}`,
-      { width: usableW }
-    );
-    doc.font(FONT_REGULAR).fontSize(6).text(`TEM ĐƠN (${timeStr})`, {
-      width: usableW,
-      align: 'right'
-    });
-    doc.moveDown(0.2);
+    // 2. Các trang cuối: Tem tổng đơn tự động chia trang 50x30mm dựa trên chiều cao chữ thực tế
+    const contentStartY = mm(5.2);
+    const maxBodyY = pageH - mm(5.5); // Chừa chỗ cố định dưới đáy cho dòng TỔNG CỘNG
+    const summaryPages = [];
+    let currentPageBlocks = [];
+    let currentY = contentStartY;
 
     items.forEach((item) => {
       const qty = Number(item.qty) || 1;
@@ -168,25 +156,84 @@ function buildCombinedBatchPdf({ shopName, tableName, items, total, createdAt, l
           ? ` +${item.toppings.map((t) => t.name).join(',')}`
           : '';
 
-      doc.font(FONT_BOLD).fontSize(6.8).text(
-        `${qty}x ${item.name}${szText}${topText} - ${lineTotal}đ`,
-        { width: usableW }
-      );
-      if (item.note) {
-        doc.font(FONT_REGULAR).fontSize(6).text(`  * ${item.note}`, {
-          width: usableW
-        });
+      const mainLine = `${qty}x ${item.name}${szText}${topText} - ${lineTotal}đ`;
+      const noteLine = item.note ? `  * ${item.note}` : '';
+
+      doc.font(FONT_BOLD).fontSize(6.6);
+      const mainH = doc.heightOfString(mainLine, { width: usableW });
+
+      let noteH = 0;
+      if (noteLine) {
+        doc.font(FONT_REGULAR).fontSize(5.8);
+        noteH = doc.heightOfString(noteLine, { width: usableW });
+      }
+
+      const blockH = mainH + noteH + mm(0.8);
+
+      // Nếu thêm món này vượt quá chiều cao tem 30mm -> đẩy sang tem tổng đơn kế tiếp
+      if (currentPageBlocks.length > 0 && currentY + blockH > maxBodyY) {
+        summaryPages.push(currentPageBlocks);
+        currentPageBlocks = [];
+        currentY = contentStartY;
+      }
+
+      currentPageBlocks.push({ mainLine, noteLine, mainH, noteH });
+      currentY += blockH;
+    });
+
+    if (currentPageBlocks.length > 0) {
+      summaryPages.push(currentPageBlocks);
+    }
+
+    const totalSummaryPages = summaryPages.length;
+
+    summaryPages.forEach((blocks, pIdx) => {
+      doc.addPage({
+        size: [pageW, pageH],
+        margins: { top: marginTop, bottom: marginTop, left: marginX, right: marginX }
+      });
+
+      // Header tem tổng đơn
+      doc.font(FONT_BOLD).fontSize(6.5).text(headerLeft, marginX, marginTop, { width: usableW });
+      const pageTag = totalSummaryPages > 1 ? `ĐƠN ${pIdx + 1}/${totalSummaryPages}` : `TEM ĐƠN`;
+      doc.font(FONT_REGULAR).fontSize(6).text(`${pageTag} (${timeStr})`, marginX, marginTop, {
+        width: usableW,
+        align: 'right'
+      });
+
+      // Danh sách món trong trang
+      let drawY = contentStartY;
+      blocks.forEach((b) => {
+        doc.font(FONT_BOLD).fontSize(6.6).text(b.mainLine, marginX, drawY, { width: usableW });
+        drawY += b.mainH;
+
+        if (b.noteLine) {
+          doc.font(FONT_REGULAR).fontSize(5.8).text(b.noteLine, marginX, drawY, { width: usableW });
+          drawY += b.noteH;
+        }
+        drawY += mm(0.8);
+      });
+
+      // Footer đáy tem: Trang cuối hiện TỔNG CỘNG, trang trước hiện "(Xem tiếp...)"
+      if (pIdx === totalSummaryPages - 1) {
+        doc.font(FONT_BOLD).fontSize(7.8).text(
+          `TỔNG (${totalCups} ly): ${Number(total || 0).toLocaleString('vi-VN')}đ`,
+          marginX,
+          pageH - mm(4.8),
+          { width: usableW, align: 'right' }
+        );
+      } else {
+        doc.font(FONT_REGULAR).fontSize(6).text(
+          `(Xem tiếp trang ${pIdx + 2}/${totalSummaryPages}...)`,
+          marginX,
+          pageH - mm(4.5),
+          { width: usableW, align: 'right' }
+        );
       }
     });
 
-    doc.moveDown(0.25);
-    doc.font(FONT_BOLD).fontSize(8).text(
-      `TỔNG: ${Number(total || 0).toLocaleString('vi-VN')}đ`,
-      { width: usableW, align: 'right' }
-    );
-
     doc.end();
-    stream.on('finish', () => resolve({ pdfPath, totalCups }));
+    stream.on('finish', () => resolve({ pdfPath, totalCups, totalSummaryPages }));
     stream.on('error', reject);
   });
 }
@@ -203,7 +250,7 @@ app.post('/print-batch', async (req, res) => {
       const labelWidthMm = clampNumber(req.body.labelWidthMm, 25, 110, 50);
       const labelHeightMm = clampNumber(req.body.labelHeightMm, 15, 200, 30);
 
-      const { pdfPath, totalCups } = await buildCombinedBatchPdf({
+      const { pdfPath, totalCups, totalSummaryPages } = await buildCombinedBatchPdf({
         shopName,
         tableName,
         items,
@@ -215,7 +262,7 @@ app.post('/print-batch', async (req, res) => {
 
       await printPdfWithLp(pdfPath);
 
-      return `Đã in liền mạch ${totalCups} tem ly và 1 tem tổng đơn.`;
+      return `Đã in liền mạch ${totalCups} tem ly và ${totalSummaryPages} tem tổng đơn.`;
     });
 
     res.json({ ok: true, message: result });
