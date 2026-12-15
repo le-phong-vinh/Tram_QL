@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Order TRẠM - In Tem & Tổng Đơn</title>
   <style>
     :root {
@@ -14,12 +14,16 @@
       --card-bg: #FFFFFF;
       --text-main: #111827;
       --text-muted: #6B7280;
-      --border-subtle: #E5E7EB;
     }
 
     * {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -29,10 +33,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Custom Scrollbar mượt mà */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -40,9 +43,6 @@
     ::-webkit-scrollbar-thumb {
       background: #CBD5E1;
       border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
     }
 
     .container {
@@ -55,25 +55,25 @@
       align-items: start;
     }
 
-    /* Tiêu đề Menu TRẠM */
+    /* Header Menu TRẠM */
     h2 {
-      margin: 0 0 14px 0;
-      font-size: 22px;
+      margin: 0 0 12px 0;
+      font-size: 20px;
       font-weight: 800;
       color: var(--tram-green);
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     h2::before {
       content: "TRẠM";
       background: var(--tram-green);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       letter-spacing: 0.06em;
     }
 
@@ -82,8 +82,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 18px;
-      background: rgba(255, 255, 255, 0.7);
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.85);
       padding: 8px;
       border-radius: 14px;
       border: 1px solid rgba(22, 107, 67, 0.12);
@@ -99,14 +99,14 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 13px;
-      transition: all 0.18s ease;
+      white-space: nowrap;
+      transition: all 0.15s ease;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
     .tab-btn:hover {
       background: var(--tram-green-light);
       color: var(--tram-green);
-      border-color: var(--tram-green-border);
     }
 
     .tab-btn.active {
@@ -118,8 +118,8 @@
 
     /* Tiêu đề từng nhóm món */
     .cat-title {
-      margin: 20px 0 10px;
-      font-size: 15px;
+      margin: 18px 0 10px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--tram-green-dark);
       text-transform: uppercase;
@@ -138,71 +138,70 @@
     /* Lưới thẻ món */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
     }
 
     .card {
       background: var(--card-bg);
-      padding: 14px;
+      padding: 12px;
       border-radius: 14px;
       border: 1px solid rgba(0, 0, 0, 0.05);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
     .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(22, 107, 67, 0.1);
-      border-color: rgba(22, 107, 67, 0.3);
+      border-color: rgba(22, 107, 67, 0.35);
     }
 
     .card-name {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14.5px;
       color: #1F2937;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .size-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .size-btn {
       flex: 1;
-      min-width: 78px;
-      padding: 9px 10px;
+      min-width: 72px;
+      padding: 9px 6px;
       border-radius: 9px;
       border: 1.5px solid var(--tram-green);
       background: var(--tram-green-light);
       color: var(--tram-green);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.12s ease;
       text-align: center;
     }
 
     .size-btn:hover {
       background: var(--tram-green);
       color: #fff;
-      box-shadow: 0 3px 8px rgba(22, 107, 67, 0.25);
     }
 
     .size-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
+      background: var(--tram-green);
+      color: #fff;
     }
 
-    /* Cột Đơn Hàng bên phải */
+    /* Cột Đơn Hàng */
     .panel {
       background: var(--card-bg);
-      padding: 20px;
+      padding: 18px;
       border-radius: 18px;
       border: 1px solid rgba(22, 107, 67, 0.14);
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
@@ -216,17 +215,14 @@
 
     .panel h3 {
       margin: 0 0 12px 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--tram-green-dark);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1.5px solid #D1D5DB;
       background-color: #F9FAFB;
@@ -235,14 +231,12 @@
       color: #111827;
       margin-bottom: 12px;
       cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     select:focus {
       outline: none;
       border-color: var(--tram-green);
       background-color: #fff;
-      box-shadow: 0 0 0 3px rgba(22, 107, 67, 0.15);
     }
 
     .cart-list {
@@ -257,14 +251,9 @@
       background: #FAF9F6;
       border: 1px solid #E5E7EB;
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       margin-bottom: 10px;
       color: var(--text-main);
-      transition: border-color 0.15s ease;
-    }
-
-    .item:hover {
-      border-color: #CBD5E1;
     }
 
     .item-top {
@@ -285,39 +274,35 @@
       gap: 8px;
       background: #fff;
       padding: 3px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid #E5E7EB;
     }
 
     .qty-box span {
-      min-width: 18px;
+      min-width: 20px;
       text-align: center;
       font-weight: 800;
       font-size: 14px;
     }
 
     .qty-box button {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border: none;
       background: #F3F4F6;
       color: #111827;
-      border-radius: 6px;
+      border-radius: 7px;
       cursor: pointer;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.12s ease;
-    }
-
-    .qty-box button:hover {
-      background: var(--tram-green);
-      color: #fff;
     }
 
     .qty-box button:active {
+      background: var(--tram-green);
+      color: #fff;
       transform: scale(0.92);
     }
 
@@ -330,20 +315,14 @@
     }
 
     .top-chip {
-      font-size: 11.5px;
-      padding: 5px 9px;
+      font-size: 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       border: 1px solid #D1D5DB;
       background: #fff;
       color: #4B5563;
       cursor: pointer;
       user-select: none;
-      transition: all 0.14s ease;
-    }
-
-    .top-chip:hover {
-      border-color: var(--tram-green);
-      color: var(--tram-green);
     }
 
     .top-chip.active {
@@ -351,26 +330,22 @@
       border-color: var(--tram-green);
       color: #14532D;
       font-weight: 700;
-      box-shadow: 0 1px 3px rgba(22, 107, 67, 0.15);
     }
 
-    /* Ô nhập ghi chú từng ly */
     .note-input {
       width: 100%;
       margin-top: 9px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      padding: 8px 10px;
+      font-size: 13px;
       border: 1px solid #D1D5DB;
       border-radius: 8px;
       background: #fff;
       color: #111827;
-      transition: border-color 0.15s ease;
     }
 
     .note-input:focus {
       outline: none;
       border-color: var(--tram-green);
-      box-shadow: 0 0 0 2px rgba(22, 107, 67, 0.12);
     }
 
     /* Khung tổng tiền */
@@ -386,31 +361,28 @@
     }
 
     .total-label {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #14532D;
     }
 
     .total-amount {
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       color: var(--tram-green);
       line-height: 1;
-      letter-spacing: -0.02em;
     }
 
-    /* Nút hành động chính */
     .btn {
       width: 100%;
-      padding: 14px;
+      padding: 15px;
       border: none;
       border-radius: 12px;
       font-weight: 800;
-      font-size: 15.5px;
+      font-size: 16px;
       cursor: pointer;
       margin-top: 8px;
       transition: all 0.15s ease;
-      letter-spacing: 0.01em;
     }
 
     .btn:active {
@@ -429,40 +401,167 @@
       box-shadow: 0 4px 14px rgba(22, 107, 67, 0.3);
     }
 
-    .btn-print-all:hover:not(:disabled) {
-      background: var(--tram-green-dark);
-      box-shadow: 0 6px 18px rgba(22, 107, 67, 0.38);
-    }
-
     .btn-clear {
       background: #F3F4F6;
       color: #4B5563;
       font-weight: 700;
       font-size: 14px;
-      padding: 11px;
-    }
-
-    .btn-clear:hover {
-      background: #FEE2E2;
-      color: #DC2626;
+      padding: 12px;
     }
 
     #status {
       margin-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       min-height: 20px;
       text-align: center;
     }
 
+    /* Thanh nổi thao tác nhanh chỉ hiện trên điện thoại */
+    .mobile-bar {
+      display: none;
+    }
+
+    /* ================= TỐI ƯU RIÊNG CHO ĐIỆN THOẠI ================= */
     @media (max-width: 900px) {
+      body {
+        padding-bottom: 84px; /* Chừa khoảng trống cho thanh nổi dưới đáy */
+      }
+
       .container {
         grid-template-columns: 1fr;
         padding: 12px;
+        gap: 16px;
       }
+
+      /* Ghim thanh danh mục vuốt ngang 1 hàng trên đỉnh */
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: 0 -12px 12px -12px;
+        padding: 10px 12px;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        background: rgba(244, 242, 237, 0.96);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        padding: 9px 13px;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+
+      /* Lưới 2 cột vừa khít màn hình điện thoại */
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .card {
+        padding: 11px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+
+      .card-name {
+        font-size: 13.5px;
+      }
+
+      .size-row {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .size-btn {
+        width: 100%;
+        padding: 9px 8px;
+        font-size: 12.5px;
+      }
+
       .panel {
         position: static;
         min-height: auto;
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .cart-list {
+        max-height: none; /* Hiển thị toàn bộ món trong đơn để dễ kiểm tra */
+        overflow-y: visible;
+      }
+
+      /* Thanh nổi dưới đáy màn hình điện thoại */
+      .mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        background: #ffffff;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid rgba(22, 107, 67, 0.18);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+      }
+
+      .mobile-bar-info {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+      }
+
+      .mobile-bar-qty {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .mobile-bar-total {
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--tram-green);
+        line-height: 1.15;
+      }
+
+      .mobile-bar-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mb-btn-view {
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1.5px solid var(--tram-green);
+        background: var(--tram-green-light);
+        color: var(--tram-green);
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .mb-btn-print {
+        padding: 11px 16px;
+        border-radius: 10px;
+        border: none;
+        background: var(--tram-green);
+        color: #fff;
+        font-weight: 800;
+        font-size: 13.5px;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(22, 107, 67, 0.28);
       }
     }
   </style>
@@ -475,7 +574,7 @@
       <div id="menuContainer"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="orderPanel">
       <div>
         <h3>Đơn Hiện Tại</h3>
         <select id="tableName">
@@ -497,6 +596,18 @@
         <button class="btn btn-clear" onclick="clearCart()">Xóa đơn</button>
         <div id="status"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Thanh thao tác nhanh dưới đáy dành riêng cho điện thoại -->
+  <div class="mobile-bar">
+    <div class="mobile-bar-info" onclick="scrollToOrder()">
+      <span class="mobile-bar-qty" id="mobileQty">0 ly đang chọn</span>
+      <span class="mobile-bar-total" id="mobileTotal">0đ</span>
+    </div>
+    <div class="mobile-bar-actions">
+      <button class="mb-btn-view" onclick="scrollToOrder()">Xem đơn</button>
+      <button class="mb-btn-print" onclick="printBatch()">In Ngay</button>
     </div>
   </div>
 
@@ -593,6 +704,10 @@
     let cart = [];
     let isSubmitting = false;
 
+    function scrollToOrder() {
+      document.getElementById('orderPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
     function renderTabs() {
       const tabsEl = document.getElementById('tabs');
       const allTab = [{ id: 'ALL', name: 'Tất cả' }, ...CATEGORIES.map((c) => ({ id: c.id, name: c.name }))];
@@ -661,6 +776,10 @@
 
     function getTotal() {
       return cart.reduce((s, item) => s + calcUnitPrice(item) * item.qty, 0);
+    }
+
+    function getTotalQty() {
+      return cart.reduce((s, item) => s + item.qty, 0);
     }
 
     function updateQty(uid, delta) {
@@ -732,21 +851,27 @@
           })
           .join('');
       }
-      document.getElementById('total').textContent = getTotal().toLocaleString('vi-VN') + 'đ';
+      const totalFormatted = getTotal().toLocaleString('vi-VN') + 'đ';
+      document.getElementById('total').textContent = totalFormatted;
+      document.getElementById('mobileTotal').textContent = totalFormatted;
+      document.getElementById('mobileQty').textContent = `${getTotalQty()} ly đang chọn`;
     }
 
     async function printBatch() {
       const statusEl = document.getElementById('status');
       const btn = document.querySelector('.btn-print-all');
+      const mbBtn = document.querySelector('.mb-btn-print');
       if (isSubmitting) return;
       if (!cart.length) {
         statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Chưa chọn món nào.';
+        scrollToOrder();
         return;
       }
 
       isSubmitting = true;
       btn.disabled = true;
+      if (mbBtn) mbBtn.disabled = true;
       statusEl.style.color = '#2563eb';
       statusEl.textContent = 'Đang in tem từng ly và tem tổng đơn...';
 
@@ -781,13 +906,16 @@
         } else {
           statusEl.style.color = '#dc2626';
           statusEl.textContent = data.message || 'In thất bại, giữ nguyên đơn để thử lại.';
+          scrollToOrder();
         }
       } catch (e) {
         statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Không kết nối được server (chạy node server.js trên MacBook).';
+        scrollToOrder();
       } finally {
         isSubmitting = false;
         btn.disabled = false;
+        if (mbBtn) mbBtn.disabled = false;
       }
     }
 
