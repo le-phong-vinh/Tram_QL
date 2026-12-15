@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order TRẠM - In Tem & Tổng Đơn</title>
+  <style>
+    :root {
+      --tram-green: #166B43;
+      --tram-green-dark: #0F4E30;
+      --tram-green-light: #ECFDF5;
+      --tram-green-border: #A7F3D0;
+      --tram-cream: #F4F2ED;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border-subtle: #E5E7EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--tram-cream);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar mượt mà */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1.85fr 1.15fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1360px;
+      margin: auto;
+      align-items: start;
+    }
+
+    /* Tiêu đề Menu TRẠM */
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--tram-green);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2::before {
+      content: "TRẠM";
+      background: var(--tram-green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Thanh Tab danh mục */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(22, 107, 67, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      background: #fff;
+      color: #374151;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .tab-btn:hover {
+      background: var(--tram-green-light);
+      color: var(--tram-green);
+      border-color: var(--tram-green-border);
+    }
+
+    .tab-btn.active {
+      background: var(--tram-green);
+      color: #fff;
+      border-color: var(--tram-green);
+      box-shadow: 0 4px 10px rgba(22, 107, 67, 0.25);
+    }
+
+    /* Tiêu đề từng nhóm món */
+    .cat-title {
+      margin: 20px 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--tram-green-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(22, 107, 67, 0.18);
+    }
+
+    /* Lưới thẻ món */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(22, 107, 67, 0.1);
+      border-color: rgba(22, 107, 67, 0.3);
+    }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #1F2937;
+      line-height: 1.35;
+    }
+
+    .size-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--tram-green);
+      background: var(--tram-green-light);
+      color: var(--tram-green);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .size-btn:hover {
+      background: var(--tram-green);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(22, 107, 67, 0.25);
+    }
+
+    .size-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Cột Đơn Hàng bên phải */
+    .panel {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(22, 107, 67, 0.14);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100vh - 40px);
+      position: sticky;
+      top: 20px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--tram-green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #D1D5DB;
+      background-color: #F9FAFB;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--tram-green);
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 107, 67, 0.15);
+    }
+
+    .cart-list {
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 4px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .item {
+      background: #FAF9F6;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      color: var(--text-main);
+      transition: border-color 0.15s ease;
+    }
+
+    .item:hover {
+      border-color: #CBD5E1;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-top strong {
+      font-size: 14.5px;
+      color: #111827;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #E5E7EB;
+    }
+
+    .qty-box span {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .qty-box button {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #F3F4F6;
+      color: #111827;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .qty-box button:hover {
+      background: var(--tram-green);
+      color: #fff;
+    }
+
+    .qty-box button:active {
+      transform: scale(0.92);
+    }
+
+    /* Chip Topping */
+    .toppings-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .top-chip {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      color: #4B5563;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+
+    .top-chip:hover {
+      border-color: var(--tram-green);
+      color: var(--tram-green);
+    }
+
+    .top-chip.active {
+      background: #DCFCE7;
+      border-color: var(--tram-green);
+      color: #14532D;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(22, 107, 67, 0.15);
+    }
+
+    /* Ô nhập ghi chú từng ly */
+    .note-input {
+      width: 100%;
+      margin-top: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      background: #fff;
+      color: #111827;
+      transition: border-color 0.15s ease;
+    }
+
+    .note-input:focus {
+      outline: none;
+      border-color: var(--tram-green);
+      box-shadow: 0 0 0 2px rgba(22, 107, 67, 0.12);
+    }
+
+    /* Khung tổng tiền */
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+      border: 1.5px solid #86EFAC;
+      border-radius: 14px;
+    }
+
+    .total-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #14532D;
+    }
+
+    .total-amount {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--tram-green);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    /* Nút hành động chính */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.15s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-print-all {
+      background: var(--tram-green);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(22, 107, 67, 0.3);
+    }
+
+    .btn-print-all:hover:not(:disabled) {
+      background: var(--tram-green-dark);
+      box-shadow: 0 6px 18px rgba(22, 107, 67, 0.38);
+    }
+
+    .btn-clear {
+      background: #F3F4F6;
+      color: #4B5563;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px;
+    }
+
+    .btn-clear:hover {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .panel {
+        position: static;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <h2>Menu TRẠM</h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="menuContainer"></div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <h3>Đơn Hiện Tại</h3>
+        <select id="tableName">
+          <option value="Mang về">Mang về</option>
+          <option value="Bàn 01">Bàn 01</option>
+          <option value="Bàn 02">Bàn 02</option>
+          <option value="Bàn 03">Bàn 03</option>
+          <option value="Bàn 04">Bàn 04</option>
+        </select>
+        <div class="cart-list" id="cart">Chưa có món</div>
+      </div>
+
+      <div>
+        <div class="total-box">
+          <span class="total-label">Tổng cộng:</span>
+          <span id="total" class="total-amount">0đ</span>
+        </div>
+        <button class="btn btn-print-all" onclick="printBatch()">In Tem & Tổng Đơn</button>
+        <button class="btn btn-clear" onclick="clearCart()">Xóa đơn</button>
+        <div id="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VND = (k) => Number(k) * 1000;
+
+    const CATEGORIES = [
+      {
+        id: 'matcha',
+        name: '1. TRẠM MATCHA (Matcha Nhật)',
+        items: [
+          { name: 'Matcha Latte', prices: { M: 27, L: 32 } },
+          { name: 'Matcha Cold Whisk', prices: { M: 30, L: 35 } },
+          { name: 'Matcha Dừa', prices: { M: 30, L: 35 } }
+        ]
+      },
+      {
+        id: 'latte',
+        name: '2. TRẠM LATTE',
+        items: [
+          { name: 'Matcha Latte', prices: { M: 18, L: 23 } },
+          { name: 'Matcha Dâu', prices: { M: 20, L: 25 } },
+          { name: 'Matcha Mint', prices: { M: 20, L: 25 } },
+          { name: 'Cacao Latte', prices: { M: 18, L: 23 } },
+          { name: 'Cacao Mint', prices: { M: 20, L: 25 } },
+          { name: 'Khoai Môn Latte', prices: { M: 20, L: 25 } }
+        ]
+      },
+      {
+        id: 'trasua',
+        name: '3. TRẠM TRÀ SỮA',
+        items: [
+          { name: 'Trạm Truyền Thống', prices: { M: 20, L: 25 } },
+          { name: 'Trạm Xanh', prices: { M: 20, L: 25 } },
+          { name: 'Trạm Đỏ', prices: { M: 20, L: 25 } },
+          { name: 'Trạm Chocolatte', prices: { M: 22, L: 27 } },
+          { name: 'Sâm Dứa Sữa', prices: { M: 20, L: 25 } },
+          { name: 'Sữa Tươi Đường Đen', prices: { M: 20, L: 25 } },
+          { name: 'Olong Lài Sữa', prices: { M: 20, L: 25 } },
+          { name: 'Olong Bông Đào', prices: { M: 22, L: 27 } },
+          { name: 'Olong Hạnh Nhân', prices: { M: 22, L: 27 } }
+        ]
+      },
+      {
+        id: 'tra',
+        name: '4. TRẠM TRÀ (Chỉ có Size L)',
+        items: [
+          { name: 'Hồng Trà Trân Châu', prices: { L: 15 } },
+          { name: 'Olong Lài Tắc', prices: { L: 15 } },
+          { name: 'Trà Tắc Thái Xanh', prices: { L: 15 } },
+          { name: 'Dưa Lưới Xanh', prices: { L: 23 } },
+          { name: 'Lựu Đỏ Thạch Dừa', prices: { L: 23 } },
+          { name: 'Olong Lài Vải', prices: { L: 25 } },
+          { name: 'Olong Mật Đào', prices: { L: 25 } },
+          { name: 'Olong Tứ Quý', prices: { L: 25 } },
+          { name: 'Dâu Đông Du', prices: { L: 25 } }
+        ]
+      },
+      {
+        id: 'caphe',
+        name: '5. TRẠM CÀ PHÊ (Chỉ có Size M)',
+        items: [
+          { name: 'Cà Phê Đen', prices: { M: 16 } },
+          { name: 'Cà Phê Sữa', prices: { M: 18 } },
+          { name: 'Bạc Xỉu', prices: { M: 20 } },
+          { name: 'Cà Phê Muối', prices: { M: 20 } },
+          { name: 'Phindi Hạnh Nhân', prices: { M: 22 } }
+        ]
+      },
+      {
+        id: 'topping_standalone',
+        name: '6. TRẠM TOPPING (Không phân chia size)',
+        items: [
+          { name: 'Thạch Dừa', prices: { '': 5 } },
+          { name: 'Thạch Trái Cây', prices: { '': 5 } },
+          { name: 'Trân Châu (olong, trắng, đen)', prices: { '': 5 } },
+          { name: 'Củ Năng', prices: { '': 5 } },
+          { name: 'Pudding (trứng, dưa lưới,...)', prices: { '': 7 } },
+          { name: 'Khúc Bạch', prices: { '': 7 } }
+        ]
+      }
+    ];
+
+    const TOPPING_OPTIONS = [
+      { name: 'Thạch Dừa', price: 5000 },
+      { name: 'Thạch Trái Cây', price: 5000 },
+      { name: 'Trân Châu', price: 5000 },
+      { name: 'Củ Năng', price: 5000 },
+      { name: 'Pudding', price: 7000 },
+      { name: 'Khúc Bạch', price: 7000 }
+    ];
+
+    let activeTab = 'ALL';
+    let cart = [];
+    let isSubmitting = false;
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      const allTab = [{ id: 'ALL', name: 'Tất cả' }, ...CATEGORIES.map((c) => ({ id: c.id, name: c.name }))];
+      tabsEl.innerHTML = allTab
+        .map((t) => `<button class="tab-btn ${activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.name}</button>`)
+        .join('');
+    }
+
+    function setTab(id) {
+      activeTab = id;
+      renderTabs();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      const list = activeTab === 'ALL' ? CATEGORIES : CATEGORIES.filter((c) => c.id === activeTab);
+
+      container.innerHTML = list
+        .map(
+          (cat) => `
+          <div class="cat-title">${cat.name}</div>
+          <div class="menu-grid">
+            ${cat.items
+              .map((item) => {
+                const sizeEntries = Object.entries(item.prices);
+                return `
+                  <div class="card">
+                    <div class="card-name">${item.name}</div>
+                    <div class="size-row">
+                      ${sizeEntries
+                        .map(([sz, kPrice]) => {
+                          const label = sz ? `Size ${sz} (${kPrice}k)` : `Mua lẻ (${kPrice}k)`;
+                          return `<button class="size-btn" onclick='addOrderItem(${JSON.stringify(cat.name)}, ${JSON.stringify(item.name)}, ${JSON.stringify(sz)}, ${VND(kPrice)})'>${label}</button>`;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addOrderItem(categoryName, name, size, basePrice) {
+      cart.push({
+        uid: Date.now() + Math.random(),
+        categoryName,
+        name,
+        size: size || null,
+        basePrice,
+        toppings: [],
+        qty: 1,
+        note: size ? '100% đường, 100% đá' : ''
+      });
+      renderCart();
+    }
+
+    function calcUnitPrice(item) {
+      const topSum = (item.toppings || []).reduce((s, t) => s + t.price * t.qty, 0);
+      return Number(item.basePrice || 0) + topSum;
+    }
+
+    function getTotal() {
+      return cart.reduce((s, item) => s + calcUnitPrice(item) * item.qty, 0);
+    }
+
+    function updateQty(uid, delta) {
+      const idx = cart.findIndex((x) => x.uid === uid);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function toggleTopping(uid, topName, topPrice) {
+      const item = cart.find((x) => x.uid === uid);
+      if (!item) return;
+      const existing = item.toppings.find((t) => t.name === topName);
+      if (existing) {
+        item.toppings = item.toppings.filter((t) => t.name !== topName);
+      } else {
+        item.toppings.push({ name: topName, price: topPrice, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateNote(uid, val) {
+      const item = cart.find((x) => x.uid === uid);
+      if (item) item.note = val;
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cart');
+      if (!cart.length) {
+        el.innerHTML = 'Chưa có món';
+      } else {
+        el.innerHTML = cart
+          .map((item) => {
+            const unitPrice = calcUnitPrice(item);
+            const lineTotal = unitPrice * item.qty;
+            const titleText = item.size ? `${item.name} (${item.size})` : item.name;
+            return `
+              <div class="item">
+                <div class="item-top">
+                  <div>
+                    <strong>${titleText}</strong><br/>
+                    <small style="color:#15803d;font-weight:700;">${lineTotal.toLocaleString('vi-VN')}đ</small>
+                  </div>
+                  <div class="qty-box">
+                    <button onclick="updateQty(${item.uid}, -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button onclick="updateQty(${item.uid}, 1)">+</button>
+                  </div>
+                </div>
+                ${
+                  item.size
+                    ? `<div class="toppings-box">
+                        ${TOPPING_OPTIONS.map((t) => {
+                          const active = item.toppings.some((x) => x.name === t.name);
+                          return `<span class="top-chip ${active ? 'active' : ''}" onclick="toggleTopping(${item.uid}, '${t.name}', ${t.price})">+ ${t.name} (${t.price / 1000}k)</span>`;
+                        }).join('')}
+                      </div>`
+                    : ''
+                }
+                <input class="note-input" value="${item.note}" oninput="updateNote(${item.uid}, this.value)" placeholder="Ghi chú (ít ngọt, ít đá, loại trân châu/pudding...)" />
+              </div>
+            `;
+          })
+          .join('');
+      }
+      document.getElementById('total').textContent = getTotal().toLocaleString('vi-VN') + 'đ';
+    }
+
+    async function printBatch() {
+      const statusEl = document.getElementById('status');
+      const btn = document.querySelector('.btn-print-all');
+      if (isSubmitting) return;
+      if (!cart.length) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Chưa chọn món nào.';
+        return;
+      }
+
+      isSubmitting = true;
+      btn.disabled = true;
+      statusEl.style.color = '#2563eb';
+      statusEl.textContent = 'Đang in tem từng ly và tem tổng đơn...';
+
+      const payloadItems = cart.map((item) => ({
+        name: item.name,
+        size: item.size,
+        toppings: item.toppings,
+        note: item.note,
+        qty: item.qty,
+        unitPrice: calcUnitPrice(item)
+      }));
+
+      try {
+        const res = await fetch('http://localhost:3001/print-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            shopName: 'TRẠM',
+            tableName: document.getElementById('tableName').value,
+            items: payloadItems,
+            total: getTotal(),
+            labelWidthMm: 50,
+            labelHeightMm: 30
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          statusEl.style.color = '#15803d';
+          statusEl.textContent = data.message;
+          cart = [];
+          renderCart();
+        } else {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = data.message || 'In thất bại, giữ nguyên đơn để thử lại.';
+        }
+      } catch (e) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Không kết nối được server (chạy node server.js trên MacBook).';
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+      }
+    }
+
+    renderTabs();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
