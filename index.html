@@ -2,71 +2,574 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order TRẠM - In Tem & Bill</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Order TRẠM - In Tem & Tổng Đơn</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; }
-    .container { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 16px; padding: 16px; max-width: 1280px; margin: auto; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { padding: 8px 12px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .tab-btn.active { background: #15803d; color: #fff; border-color: #15803d; }
-    .cat-title { margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: #1f2937; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
-    .card { background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .card-name { font-weight: 700; font-size: 14px; }
-    .size-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .size-btn { flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #15803d; background: #f0fdf4; color: #15803d; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .size-btn:hover { background: #15803d; color: #fff; }
-    .panel { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; min-height: 85vh; position: sticky; top: 16px; }
-    .cart-list { max-height: 50vh; overflow-y: auto; padding-right: 4px; }
-    .item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .qty-box { display: flex; align-items: center; gap: 4px; }
-    .qty-box button { width: 24px; height: 24px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 5px; cursor: pointer; font-weight: 700; }
-    .note-input { width: 100%; margin-top: 6px; padding: 6px 8px; font-size: 12px; border: 1px solid #d1d5db; border-radius: 6px; }
-    .toppings-box { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .top-chip { font-size: 11px; padding: 3px 7px; border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb; cursor: pointer; }
-    .top-chip.active { background: #dcfce7; border-color: #15803d; color: #14532d; font-weight: 700; }
-    select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; margin-bottom: 10px; }
+    :root {
+      --tram-green: #166B43;
+      --tram-green-dark: #0F4E30;
+      --tram-green-light: #ECFDF5;
+      --tram-green-border: #A7F3D0;
+      --tram-cream: #F4F2ED;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--tram-cream);
+      color: var(--text-main);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1.85fr 1.15fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1360px;
+      margin: auto;
+      align-items: start;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--tram-green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: "TRẠM";
+      background: var(--tram-green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(22, 107, 67, 0.12);
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      border: 1px solid #E5E7EB;
+      background: #fff;
+      color: #374151;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--tram-green);
+      color: #fff;
+      border-color: var(--tram-green);
+    }
+
+    .cat-title {
+      margin: 18px 0 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--tram-green-dark);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(22, 107, 67, 0.2);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #1F2937;
+      line-height: 1.35;
+    }
+
+    .size-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      flex: 1;
+      min-width: 76px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--tram-green);
+      background: var(--tram-green-light);
+      color: var(--tram-green);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .size-btn:active, .size-btn:hover {
+      background: var(--tram-green);
+      color: #fff;
+    }
+
+    /* Cột Đơn Hàng */
+    .panel {
+      background: var(--card-bg);
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(22, 107, 67, 0.15);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100vh - 40px);
+      position: sticky;
+      top: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--tram-green-dark);
+    }
+
+    .close-panel-btn {
+      display: none;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid #D1D5DB;
+      background-color: #F9FAFB;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+
+    .cart-list {
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 4px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .item {
+      background: #FAF9F6;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-top strong {
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+    }
+
+    .qty-box span {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .qty-box button {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: #F3F4F6;
+      color: #111827;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-box button:active {
+      background: var(--tram-green);
+      color: #fff;
+    }
+
+    .toppings-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .top-chip {
+      font-size: 12.5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .top-chip.active {
+      background: #DCFCE7;
+      border-color: var(--tram-green);
+      color: #14532D;
+      font-weight: 700;
+    }
+
+    .note-input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      background: #fff;
+      color: #111827;
+    }
+
     .total-box {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin: 12px 0 8px;
-      padding: 12px 14px;
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-      border-radius: 10px;
+      align-items: center;
+      margin: 14px 0 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+      border: 1.5px solid #86EFAC;
+      border-radius: 14px;
     }
-    .total-label { font-size: 16px; font-weight: 700; color: #14532d; }
-    .total-amount { font-size: 28px; font-weight: 800; color: #15803d; line-height: 1.1; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-both { background: #15803d; color: #fff; font-size: 15px; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .btn-row .btn { margin-top: 0; }
-    .btn-labels { background: #0f766e; color: #fff; }
-    .btn-bill { background: #1d4ed8; color: #fff; }
-    .btn-clear { background: #e5e7eb; color: #111827; font-weight: 600; }
-    #status { margin-top: 8px; font-size: 13px; min-height: 18px; }
+
+    .total-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #14532D;
+    }
+
+    .total-amount {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--tram-green);
+      line-height: 1;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-print-all {
+      background: var(--tram-green);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(22, 107, 67, 0.3);
+    }
+
+    .btn-clear {
+      background: #F3F4F6;
+      color: #4B5563;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 12px;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .mobile-bar, .overlay-bg {
+      display: none;
+    }
+
+    /* ================= GIAO DIỆN ĐIỆN THOẠI CHUẨN APP ================= */
     @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-      .panel { position: static; min-height: auto; }
+      body {
+        padding-bottom: 88px;
+      }
+
+      .container {
+        display: block;
+        padding: 12px;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      /* Thanh danh mục vuốt ngang 1 hàng, chữ to rõ */
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: 0 -12px 12px -12px;
+        padding: 10px 12px;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        background: rgba(244, 242, 237, 0.97);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      /* Lưới 2 cột vừa khít màn hình điện thoại */
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .card {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .card-name {
+        font-size: 15px;
+      }
+
+      .size-row {
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .size-btn {
+        width: 100%;
+        padding: 11px 8px;
+        font-size: 14px;
+      }
+
+      /* Lớp nền mờ khi mở giỏ hàng */
+      .overlay-bg.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 60;
+      }
+
+      /* Biến cột Đơn Hiện Tại thành ngăn kéo trượt từ dưới lên (Bottom Sheet) */
+      .panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 70;
+        min-height: auto;
+        max-height: 88vh;
+        border-radius: 22px 22px 0 0;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .panel.open {
+        transform: translateY(0);
+      }
+
+      .close-panel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid #D1D5DB;
+        background: #F3F4F6;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #374151;
+        cursor: pointer;
+      }
+
+      .cart-list {
+        max-height: 44vh;
+        overflow-y: auto;
+      }
+
+      /* Thanh chốt đơn nổi cố định dưới đáy */
+      .mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        background: #ffffff;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1.5px solid rgba(22, 107, 67, 0.2);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.09);
+      }
+
+      .mobile-bar-info {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+      }
+
+      .mobile-bar-qty {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .mobile-bar-total {
+        font-size: 21px;
+        font-weight: 900;
+        color: var(--tram-green);
+        line-height: 1.15;
+      }
+
+      .mobile-bar-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mb-btn-view {
+        padding: 12px 14px;
+        border-radius: 11px;
+        border: 1.5px solid var(--tram-green);
+        background: var(--tram-green-light);
+        color: var(--tram-green);
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .mb-btn-print {
+        padding: 12px 18px;
+        border-radius: 11px;
+        border: none;
+        background: var(--tram-green);
+        color: #fff;
+        font-weight: 800;
+        font-size: 14.5px;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(22, 107, 67, 0.28);
+      }
     }
   </style>
 </head>
 <body>
+  <div class="overlay-bg" id="overlayBg" onclick="toggleOrderDrawer(false)"></div>
+
   <div class="container">
     <div>
-      <h2 style="margin-top:0;">Menu TRẠM</h2>
+      <h2>Menu TRẠM</h2>
       <div class="tabs" id="tabs"></div>
       <div id="menuContainer"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="orderPanel">
       <div>
-        <h3 style="margin-top:0;">Đơn Hiện Tại</h3>
+        <div class="panel-header">
+          <h3>Đơn Hiện Tại</h3>
+          <button class="close-panel-btn" onclick="toggleOrderDrawer(false)">✕ Đóng</button>
+        </div>
         <select id="tableName">
           <option value="Mang về">Mang về</option>
           <option value="Bàn 01">Bàn 01</option>
@@ -82,15 +585,22 @@
           <span class="total-label">Tổng cộng:</span>
           <span id="total" class="total-amount">0đ</span>
         </div>
-
-        <button class="btn btn-both print-action" onclick="sendPrint('both')">In Cả 2 (Tem + Bill)</button>
-        <div class="btn-row">
-          <button class="btn btn-labels print-action" onclick="sendPrint('labels')">Chỉ In Tem</button>
-          <button class="btn btn-bill print-action" onclick="sendPrint('bill')">Chỉ In Bill</button>
-        </div>
+        <button class="btn btn-print-all" onclick="printBatch()">In Tem & Tổng Đơn</button>
         <button class="btn btn-clear" onclick="clearCart()">Xóa đơn</button>
         <div id="status"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Thanh thao tác nhanh dưới đáy dành riêng cho điện thoại -->
+  <div class="mobile-bar">
+    <div class="mobile-bar-info" onclick="toggleOrderDrawer(true)">
+      <span class="mobile-bar-qty" id="mobileQty">0 ly đang chọn</span>
+      <span class="mobile-bar-total" id="mobileTotal">0đ</span>
+    </div>
+    <div class="mobile-bar-actions">
+      <button class="mb-btn-view" onclick="toggleOrderDrawer(true)">Xem đơn</button>
+      <button class="mb-btn-print" onclick="printBatch()">In Ngay</button>
     </div>
   </div>
 
@@ -187,6 +697,18 @@
     let cart = [];
     let isSubmitting = false;
 
+    function toggleOrderDrawer(open) {
+      const panel = document.getElementById('orderPanel');
+      const bg = document.getElementById('overlayBg');
+      if (open) {
+        panel.classList.add('open');
+        bg.classList.add('open');
+      } else {
+        panel.classList.remove('open');
+        bg.classList.remove('open');
+      }
+    }
+
     function renderTabs() {
       const tabsEl = document.getElementById('tabs');
       const allTab = [{ id: 'ALL', name: 'Tất cả' }, ...CATEGORIES.map((c) => ({ id: c.id, name: c.name }))];
@@ -255,6 +777,10 @@
 
     function getTotal() {
       return cart.reduce((s, item) => s + calcUnitPrice(item) * item.qty, 0);
+    }
+
+    function getTotalQty() {
+      return cart.reduce((s, item) => s + item.qty, 0);
     }
 
     function updateQty(uid, delta) {
@@ -326,28 +852,30 @@
           })
           .join('');
       }
-      document.getElementById('total').textContent = getTotal().toLocaleString('vi-VN') + 'đ';
+      const totalFormatted = getTotal().toLocaleString('vi-VN') + 'đ';
+      document.getElementById('total').textContent = totalFormatted;
+      document.getElementById('mobileTotal').textContent = totalFormatted;
+      document.getElementById('mobileQty').textContent = `${getTotalQty()} ly đang chọn`;
     }
 
-    async function sendPrint(mode) {
+    async function printBatch() {
       const statusEl = document.getElementById('status');
-      const btns = document.querySelectorAll('.print-action');
+      const btn = document.querySelector('.btn-print-all');
+      const mbBtn = document.querySelector('.mb-btn-print');
       if (isSubmitting) return;
       if (!cart.length) {
         statusEl.style.color = '#dc2626';
         statusEl.textContent = 'Chưa chọn món nào.';
+        toggleOrderDrawer(true);
         return;
       }
 
       isSubmitting = true;
-      btns.forEach((b) => (b.disabled = true));
+      btn.disabled = true;
+      if (mbBtn) mbBtn.disabled = true;
       statusEl.style.color = '#2563eb';
-      statusEl.textContent =
-        mode === 'labels'
-          ? 'Đang in tem dán ly...'
-          : mode === 'bill'
-            ? 'Đang in bill tổng đơn...'
-            : 'Đang in tem ly và bill tổng đơn...';
+      statusEl.textContent = 'Đang in tem từng ly và tem tổng đơn...';
+      toggleOrderDrawer(true);
 
       const payloadItems = cart.map((item) => ({
         name: item.name,
@@ -359,11 +887,10 @@
       }));
 
       try {
-        const res = await fetch('/print', {
+        const res = await fetch('https://judge-rebate-current-allocated.trycloudflare.com/print-batch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            mode,
             shopName: 'TRẠM',
             tableName: document.getElementById('tableName').value,
             items: payloadItems,
@@ -378,6 +905,7 @@
           statusEl.textContent = data.message;
           cart = [];
           renderCart();
+          setTimeout(() => toggleOrderDrawer(false), 1200);
         } else {
           statusEl.style.color = '#dc2626';
           statusEl.textContent = data.message || 'In thất bại, giữ nguyên đơn để thử lại.';
@@ -387,7 +915,8 @@
         statusEl.textContent = 'Không kết nối được server (chạy node server.js trên MacBook).';
       } finally {
         isSubmitting = false;
-        btns.forEach((b) => (b.disabled = false));
+        btn.disabled = false;
+        if (mbBtn) mbBtn.disabled = false;
       }
     }
 
