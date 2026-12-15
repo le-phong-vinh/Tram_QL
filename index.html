@@ -760,7 +760,7 @@
       }));
 
       try {
-        const res = await fetch('http://localhost:3001/print-batch', {
+        const res = await fetch('https://judge-rebate-current-allocated.trycloudflare.com/print-batch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
